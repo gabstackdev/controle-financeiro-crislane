@@ -13,32 +13,20 @@
       currency: "BRL",
     });
   const COLORS = [
-    "#36df9b",
-    "#63a8ff",
-    "#ffb45f",
-    "#e98bd7",
-    "#9e91ff",
-    "#ff777f",
-    "#8dd4c3",
-    "#d6dc73",
-    "#7d8bff",
-    "#f1d06b",
+    "#3e5c9a",
+    "#e0b65a",
+    "#d2475b",
+    "#12896a",
+    "#7a6cc4",
+    "#4fa3b8",
+    "#c27b4f",
+    "#8a93ad",
+    "#5e8c4a",
+    "#b35c8e",
   ];
-  const CATEGORY_ICONS = {
-    Moradia: "⌂",
-    Alimentação: "◉",
-    Transporte: "↗",
-    "Compras pessoais": "▣",
-    Saúde: "+",
-    "Contas e dívidas": "▤",
-    Lazer: "☆",
-    Educação: "▱",
-    Outros: "•••",
-    Salário: "↙",
-    "Renda extra": "✳",
-    Rendimentos: "↗",
-    "Outras receitas": "+",
-  };
+  const cssVar = (name) =>
+    getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const BACKUP_KEY = "meu-controle-ultimo-backup";
   const state = {
     month: localMonth(),
     type: "expense",
@@ -63,10 +51,11 @@
     );
   }
   function monthLabel(month) {
-    return monthDate(month).toLocaleDateString("pt-BR", {
+    const label = monthDate(month).toLocaleDateString("pt-BR", {
       month: "long",
       year: "numeric",
     });
+    return label.charAt(0).toLocaleUpperCase("pt-BR") + label.slice(1);
   }
   function previousMonth(month) {
     const d = monthDate(month);
@@ -103,12 +92,25 @@
         })[c],
     );
   }
-  function toast(message) {
+  function toast(message, action) {
     const el = $("toast");
     el.textContent = message;
+    if (action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = action.label;
+      button.addEventListener("click", () => {
+        el.classList.remove("show");
+        action.run();
+      });
+      el.append(button);
+    }
     el.classList.add("show");
     clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+    state.toastTimer = setTimeout(
+      () => el.classList.remove("show"),
+      action ? 6000 : 2800,
+    );
   }
   function categoryFor(id) {
     return getData().categories.find((c) => c.id === id);
@@ -116,7 +118,7 @@
 
   function render() {
     $("monthPicker").value = state.month;
-    $("monthHeading").textContent = `Resumo de ${monthLabel(state.month)}`;
+    $("monthHeading").textContent = monthLabel(state.month);
     $("categoryMonthLabel").textContent = monthLabel(state.month);
     const transactions = monthTransactions(state.month);
     const income = total(transactions, "income");
@@ -131,13 +133,29 @@
         : "Receitas menos despesas";
     $("incomeValue").textContent = formatMoney(income);
     $("expenseValue").textContent = formatMoney(expenses);
-    $("expenseCount").textContent =
-      `${transactions.filter((t) => t.type === "expense").length} despesas`;
+    $("expenseCount").textContent = ((n) =>
+      `${n} ${n === 1 ? "despesa" : "despesas"}`)(
+      transactions.filter((t) => t.type === "expense").length,
+    );
     $("transactionCount").textContent = transactions.length;
     renderTransactions();
     renderCategoryChart(transactions);
     renderHistoryChart();
     renderComparison(expenses);
+    renderBackupInfo(getData().transactions.length);
+  }
+
+  function renderBackupInfo(count) {
+    const el = $("lastBackup");
+    const last = localStorage.getItem(BACKUP_KEY);
+    const days = last
+      ? Math.floor((Date.now() - new Date(last)) / 86400000)
+      : null;
+    el.textContent =
+      days === null
+        ? "Nenhum backup feito ainda."
+        : `Último backup: ${days === 0 ? "hoje" : days === 1 ? "ontem" : `há ${days} dias`}.`;
+    el.classList.toggle("warn", count > 0 && (days === null || days > 14));
   }
 
   function renderTransactions() {
@@ -162,9 +180,7 @@
       .map((t) => {
         const category = categoryFor(t.categoryId);
         const categoryName = category ? category.name : "Categoria removida";
-        const icon = category
-          ? category.icon || CATEGORY_ICONS[category.name] || "•"
-          : "•";
+        const icon = categoryName.charAt(0).toLocaleUpperCase("pt-BR");
         const amountClass = t.type === "income" ? "positive" : "negative";
         const sign = t.type === "income" ? "+" : "−";
         const date = new Date(`${t.date}T12:00:00`).toLocaleDateString(
@@ -218,7 +234,7 @@
           {
             data: entries.map(([, value]) => value),
             backgroundColor: entries.map((_, i) => COLORS[i % COLORS.length]),
-            borderColor: "#101715",
+            borderColor: cssVar("--surface"),
             borderWidth: 4,
             hoverOffset: 5,
           },
@@ -265,14 +281,14 @@
           {
             label: "Receitas",
             data: incomes,
-            backgroundColor: "#36df9b",
+            backgroundColor: cssVar("--income"),
             borderRadius: 6,
             maxBarThickness: 24,
           },
           {
             label: "Despesas",
             data: expenses,
-            backgroundColor: "#ff777f",
+            backgroundColor: cssVar("--expense"),
             borderRadius: 6,
             maxBarThickness: 24,
           },
@@ -284,20 +300,20 @@
         scales: {
           x: {
             grid: { display: false },
-            ticks: { color: "#91a198" },
+            ticks: { color: cssVar("--muted") },
             border: { display: false },
           },
           y: {
             beginAtZero: true,
-            grid: { color: "#ffffff0c" },
-            ticks: { color: "#91a198", callback: (v) => shortMoney(v) },
+            grid: { color: cssVar("--line") },
+            ticks: { color: cssVar("--muted"), callback: (v) => shortMoney(v) },
             border: { display: false },
           },
         },
         plugins: {
           legend: {
             labels: {
-              color: "#d5e0d8",
+              color: cssVar("--ink"),
               usePointStyle: true,
               boxWidth: 7,
               boxHeight: 7,
@@ -369,7 +385,7 @@
     $("formError").textContent = "";
     setType(type);
     transactionDialog.showModal();
-    $("description").focus();
+    $("amount").focus();
   }
   function openEdit(id) {
     const t = getData().transactions.find((item) => item.id === id);
@@ -387,11 +403,15 @@
     setType(t.type);
     fillCategorySelect(t.type, t.categoryId);
     transactionDialog.showModal();
-    $("description").focus();
+    $("amount").focus();
   }
   function parseAmount(raw) {
     let value = String(raw).trim().replace(/\s/g, "").replace(/^R\$/i, "");
-    if (value.includes(",")) value = value.replace(/\./g, "").replace(",", ".");
+    if (value.includes(",")) {
+      value = value.replace(/\./g, "").replace(",", ".");
+    } else if (/^\d{1,3}(\.\d{3})+$/.test(value)) {
+      value = value.replace(/\./g, ""); // "1.500" = mil e quinhentos
+    }
     const number = Number(value);
     if (!Number.isFinite(number) || number <= 0 || number > 999999999)
       return null;
@@ -456,12 +476,7 @@
     const data = getData();
     const t = data.transactions.find((item) => item.id === id);
     if (!t) return;
-    if (
-      !confirm(
-        `Excluir "${t.description}" (${formatMoney(t.amount)})? Essa ação não pode ser desfeita.`,
-      )
-    )
-      return;
+    const previous = data.transactions;
     if (
       !FinanceStorage.setTransactions(
         data.transactions.filter((item) => item.id !== id),
@@ -471,7 +486,13 @@
       return;
     }
     render();
-    toast("Lançamento excluído.");
+    toast(`"${t.description}" excluído.`, {
+      label: "Desfazer",
+      run: () => {
+        FinanceStorage.setTransactions(previous);
+        render();
+      },
+    });
   }
 
   function renderCategoryManager() {
@@ -480,7 +501,7 @@
     $("categoryManagerList").innerHTML = categories
       .map((c) => {
         const used = transactions.some((t) => t.categoryId === c.id);
-        return `<div class="category-manager-row"><div><strong>${escapeHtml(c.name)}</strong><small>${c.type === "expense" ? "Despesa" : "Receita"}${used ? " · em uso" : ""}</small></div><button type="button" data-remove-category="${escapeHtml(c.id)}" ${used ? "disabled title='Categoria utilizada'" : ""} aria-label="Remover ${escapeHtml(c.name)}" ${used ? 'style="opacity:.35;cursor:not-allowed"' : ""}>Remover</button></div>`;
+        return `<div class="category-manager-row"><div><strong>${escapeHtml(c.name)}</strong><small>${c.type === "expense" ? "Despesa" : "Receita"}${used ? " · em uso" : ""}</small></div><button type="button" data-remove-category="${escapeHtml(c.id)}" ${used ? "disabled title='Categoria utilizada'" : ""} aria-label="Remover ${escapeHtml(c.name)}">Remover</button></div>`;
       })
       .join("");
   }
@@ -548,6 +569,8 @@
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+    localStorage.setItem(BACKUP_KEY, new Date().toISOString());
+    renderBackupInfo(data.transactions.length);
     toast("Backup exportado.");
   }
   async function importBackup(file) {
@@ -588,6 +611,14 @@
         )
       )
         return;
+      const current = getData();
+      localStorage.setItem(
+        "meu-controle-antes-da-importacao",
+        JSON.stringify({
+          transactions: current.transactions,
+          categories: current.categories,
+        }),
+      );
       FinanceStorage.replaceAll({
         transactions: backup.transactions,
         categories: backup.categories,
@@ -609,6 +640,35 @@
       render();
     }
   });
+  function shiftMonth(step) {
+    const d = monthDate(state.month);
+    d.setMonth(d.getMonth() + step);
+    state.month = localMonth(d);
+    render();
+  }
+  $("prevMonth").addEventListener("click", () => shiftMonth(-1));
+  $("nextMonth").addEventListener("click", () => shiftMonth(1));
+
+  // Marca na barra de baixo a seção que está na tela.
+  if ("IntersectionObserver" in window) {
+    const links = document.querySelectorAll("[data-nav]");
+    const observer = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          links.forEach((link) =>
+            link.classList.toggle(
+              "active",
+              link.dataset.nav === entry.target.id,
+            ),
+          );
+        }),
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    ["inicio", "historico", "relatorios", "dados"].forEach((id) =>
+      observer.observe($(id)),
+    );
+  }
   $("addExpense").addEventListener("click", () => openNew("expense"));
   $("addIncome").addEventListener("click", () => openNew("income"));
   $("navAdd").addEventListener("click", () => openNew("expense"));
@@ -647,7 +707,10 @@
       removeCategory(button.dataset.removeCategory);
   });
   window.addEventListener("storage", (e) => {
-    if (e.key === "meu-controle-financeiro-v1") render();
+    if (e.key === "meu-controle-financeiro-v1") {
+      FinanceStorage.reload();
+      render();
+    }
   });
   if (
     "serviceWorker" in navigator &&
@@ -679,6 +742,12 @@
     installPrompt = null;
     $("installButton").hidden = true;
   });
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone =
+    matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (isIOS && !standalone) $("installButton").hidden = false;
+  if (navigator.storage && navigator.storage.persist)
+    navigator.storage.persist().catch(() => {});
   if (getData().readError)
     toast(
       "Não foi possível ler os dados anteriores. Verifique se há um backup.",

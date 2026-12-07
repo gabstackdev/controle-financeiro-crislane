@@ -6,236 +6,234 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0b1110" />
+    <meta name="theme-color" content="#f2f3f7" />
     <meta
       name="description"
       content="Controle pessoal de receitas, despesas e orçamento mensal."
     />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Meu Controle" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/icon-180.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="css/style.css" />
     <title>Meu Controle — Finanças pessoais</title>
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <a class="brand" href="#" aria-label="Meu Controle, início">
-          <span class="brand-mark" aria-hidden="true">M</span>
-          <span
-            ><strong>Meu Controle</strong><small>Finanças pessoais</small></span
-          >
+        <a class="brand" href="#inicio" aria-label="Meu Controle, início">
+          <img src="assets/icon.svg" alt="" width="36" height="36" />
+          <strong>Meu Controle</strong>
         </a>
-        <button
-          class="icon-button"
-          id="installButton"
-          hidden
-          aria-label="Instalar aplicativo"
-          title="Instalar aplicativo"
-        >
-          ↓
+        <button class="install-button" id="installButton" hidden>
+          Instalar app
         </button>
       </header>
 
-      <main>
-        <section class="month-row" aria-label="Mês selecionado">
-          <div>
-            <p class="eyebrow">VISÃO GERAL</p>
-            <h1 id="monthHeading">Seu dinheiro, com clareza.</h1>
+      <main class="layout">
+        <section id="inicio" class="col-main" aria-label="Resumo do mês">
+          <div class="month-switch">
+            <button
+              class="round-button"
+              id="prevMonth"
+              aria-label="Mês anterior"
+            >
+              ‹
+            </button>
+            <label class="month-label">
+              <span id="monthHeading">Este mês</span>
+              <input
+                id="monthPicker"
+                type="month"
+                aria-label="Selecionar mês"
+              />
+            </label>
+            <button
+              class="round-button"
+              id="nextMonth"
+              aria-label="Próximo mês"
+            >
+              ›
+            </button>
           </div>
 
-          <div class="month-picker">
-            <label for="monthPicker" class="sr-only">Selecionar mês</label>
-            <input id="monthPicker" type="month" />
-          </div>
-        </section>
-
-        <section class="summary-grid" aria-label="Resumo financeiro">
-          <article class="summary-card balance-card">
-            <span class="card-label">Saldo do mês</span>
+          <article class="hero">
+            <span class="hero-label">Saldo do mês</span>
             <div class="summary-value" id="balanceValue">R$ 0,00</div>
-            <span class="card-foot" id="balanceFoot"
+            <span class="hero-foot" id="balanceFoot"
               >Receitas menos despesas</span
             >
-          </article>
-          <article class="summary-card">
-            <span class="card-label">Receitas</span>
-            <div class="summary-value positive" id="incomeValue">R$ 0,00</div>
-            <span class="card-foot">Entradas registradas</span>
-          </article>
-          <article class="summary-card">
-            <span class="card-label">Despesas</span>
-            <div class="summary-value negative" id="expenseValue">R$ 0,00</div>
-            <span class="card-foot" id="expenseCount">0 lançamentos</span>
-          </article>
-        </section>
-
-        <section class="panel quick-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">LANÇAMENTO</p>
-              <h2>O que aconteceu?</h2>
-            </div>
-          </div>
-          <div class="quick-actions">
-            <button class="action-button expense-action" id="addExpense">
-              <span aria-hidden="true">−</span> Adicionar despesa
-            </button>
-            <button class="action-button income-action" id="addIncome">
-              <span aria-hidden="true">+</span> Adicionar receita
-            </button>
-          </div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">SEU DINHEIRO</p>
-              <h2>Despesas por categoria</h2>
-            </div>
-            <span class="muted small" id="categoryMonthLabel"></span>
-          </div>
-          <div class="chart-layout">
-            <div class="donut-wrap">
-              <canvas
-                id="categoryChart"
-                role="img"
-                aria-label="Gráfico de despesas por categoria"
-              ></canvas>
-              <div class="donut-center">
-                <strong id="donutTotal">R$ 0</strong><span>despesas</span>
+            <div class="hero-split">
+              <div>
+                <span class="dot income-dot"></span>Receitas
+                <strong class="summary-value positive" id="incomeValue"
+                  >R$ 0,00</strong
+                >
+              </div>
+              <div>
+                <span class="dot expense-dot"></span>Despesas
+                <strong class="summary-value negative" id="expenseValue"
+                  >R$ 0,00</strong
+                >
+                <small id="expenseCount">0 despesas</small>
               </div>
             </div>
-            <div class="legend" id="categoryLegend">
-              <p class="muted">Registre despesas para visualizar o gráfico.</p>
-            </div>
-          </div>
-        </section>
+          </article>
 
-        <section class="panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">ACOMPANHAMENTO</p>
-              <h2>Últimos 6 meses</h2>
-            </div>
-            <span class="muted small">Receitas x despesas</span>
+          <div class="quick-actions">
+            <button class="action expense-action" id="addExpense">
+              <span aria-hidden="true">−</span> Nova despesa
+            </button>
+            <button class="action income-action" id="addIncome">
+              <span aria-hidden="true">+</span> Nova receita
+            </button>
           </div>
-          <div class="bar-chart-wrap">
-            <canvas
-              id="historyChart"
-              role="img"
-              aria-label="Gráfico de receitas e despesas dos últimos seis meses"
-            ></canvas>
-          </div>
-          <p class="chart-note">
-            Os meses sem lançamentos aparecem zerados. O gráfico usa apenas os
-            dados salvos neste navegador.
-          </p>
-        </section>
 
-        <section class="panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">HISTÓRICO</p>
-              <h2>Lançamentos do mês</h2>
+          <section id="historico" class="panel">
+            <div class="panel-heading">
+              <h2>Lançamentos</h2>
+              <span class="count-pill" id="transactionCount">0</span>
             </div>
-            <span class="count-pill" id="transactionCount">0</span>
-          </div>
-          <div class="filters">
-            <label class="search-field"
-              ><span aria-hidden="true">⌕</span
-              ><input
+            <div class="filters">
+              <input
                 id="searchInput"
+                class="field"
                 type="search"
                 placeholder="Buscar lançamento"
                 autocomplete="off"
-            /></label>
-            <label class="select-field"
-              ><span class="sr-only">Filtrar por tipo</span>
-              <select id="typeFilter">
+                aria-label="Buscar lançamento"
+              />
+              <select
+                id="typeFilter"
+                class="field"
+                aria-label="Filtrar por tipo"
+              >
                 <option value="all">Todos</option>
                 <option value="expense">Despesas</option>
                 <option value="income">Receitas</option>
               </select>
-            </label>
-          </div>
-          <div id="transactionList" class="transaction-list">
-            <div class="empty-state">
-              <span class="empty-icon" aria-hidden="true">↗</span
-              ><strong>Nenhum lançamento por aqui</strong>
-              <p>Adicione uma receita ou despesa para começar seu controle.</p>
             </div>
-          </div>
+            <div id="transactionList" class="transaction-list"></div>
+          </section>
         </section>
 
-        <section class="panel compare-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">COMPARAÇÃO</p>
-              <h2>Este mês x mês anterior</h2>
+        <section id="relatorios" class="col-side" aria-label="Relatórios">
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Para onde foi o dinheiro</h2>
+              <span class="muted small" id="categoryMonthLabel"></span>
             </div>
-          </div>
-          <div class="compare-grid">
-            <div>
-              <span class="card-label" id="currentCompareLabel">Mês atual</span
-              ><strong id="currentCompareValue">R$ 0,00</strong>
+            <div class="chart-layout">
+              <div class="donut-wrap">
+                <canvas
+                  id="categoryChart"
+                  role="img"
+                  aria-label="Gráfico de despesas por categoria"
+                ></canvas>
+                <div class="donut-center">
+                  <strong id="donutTotal">R$ 0</strong><span>em despesas</span>
+                </div>
+              </div>
+              <div class="legend" id="categoryLegend"></div>
             </div>
-            <div>
-              <span class="card-label" id="previousCompareLabel"
-                >Mês anterior</span
-              ><strong id="previousCompareValue">R$ 0,00</strong>
-            </div>
-          </div>
-          <p id="comparisonMessage" class="comparison-message">
-            Registre despesas em dois meses para comparar os resultados.
-          </p>
-        </section>
+          </section>
 
-        <section class="panel tools-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">CONTROLE DOS DADOS</p>
-              <h2>Backup e categorias</h2>
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Últimos 6 meses</h2>
+              <span class="muted small">Receitas e despesas</span>
             </div>
-          </div>
-          <p class="muted">
-            Os dados ficam neste navegador. Exporte um backup regularmente para
-            evitar perder seus registros.
-          </p>
-          <div class="tool-buttons">
-            <button class="secondary-button" id="exportButton">
-              Exportar backup
-            </button>
-            <button class="secondary-button" id="importButton">
-              Importar backup
-            </button>
-            <input
-              id="importFile"
-              type="file"
-              accept="application/json,.json"
-              hidden
-            />
-            <button class="secondary-button" id="manageCategoriesButton">
-              Gerenciar categorias
-            </button>
-          </div>
+            <div class="bar-chart-wrap">
+              <canvas
+                id="historyChart"
+                role="img"
+                aria-label="Gráfico de receitas e despesas dos últimos seis meses"
+              ></canvas>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading"><h2>Comparado ao mês anterior</h2></div>
+            <div class="compare-grid">
+              <div>
+                <span class="muted small" id="currentCompareLabel"
+                  >Mês atual</span
+                ><strong id="currentCompareValue">R$ 0,00</strong>
+              </div>
+              <div>
+                <span class="muted small" id="previousCompareLabel"
+                  >Mês anterior</span
+                ><strong id="previousCompareValue">R$ 0,00</strong>
+              </div>
+            </div>
+            <p id="comparisonMessage" class="comparison-message">
+              Registre despesas em dois meses para comparar.
+            </p>
+          </section>
+
+          <section id="dados" class="panel">
+            <div class="panel-heading"><h2>Seus dados</h2></div>
+            <p class="backup-status" id="lastBackup">
+              Nenhum backup feito ainda.
+            </p>
+            <p class="muted small">
+              Tudo fica salvo só neste aparelho. Exporte um backup de vez em
+              quando e guarde no Google Drive ou no WhatsApp.
+            </p>
+            <div class="tool-buttons">
+              <button class="secondary-button" id="exportButton">
+                Exportar backup
+              </button>
+              <button class="secondary-button" id="importButton">
+                Importar backup
+              </button>
+              <input
+                id="importFile"
+                type="file"
+                accept="application/json,.json"
+                hidden
+              />
+              <button class="secondary-button" id="manageCategoriesButton">
+                Gerenciar categorias
+              </button>
+            </div>
+          </section>
         </section>
       </main>
 
-      <nav class="bottom-nav" aria-label="Navegação rápida">
-        <a href="#monthHeading" class="nav-item active"
-          ><span aria-hidden="true">⌂</span><small>Início</small></a
+      <nav class="bottom-nav" aria-label="Navegação">
+        <a href="#inicio" class="nav-item active" data-nav="inicio"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"
+            /></svg
+          >Início</a
         >
-        <a href="#transactionList" class="nav-item"
-          ><span aria-hidden="true">≡</span><small>Histórico</small></a
+        <a href="#historico" class="nav-item" data-nav="historico"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 7h14M5 12h14M5 17h9" /></svg
+          >Histórico</a
         >
-        <button class="nav-add" id="navAdd" aria-label="Adicionar lançamento">
+        <button class="nav-add" id="navAdd" aria-label="Adicionar despesa">
           +
         </button>
-        <a href="#categoryChart" class="nav-item"
-          ><span aria-hidden="true">◔</span><small>Relatórios</small></a
+        <a href="#relatorios" class="nav-item" data-nav="relatorios"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" />
+            <path d="M12 4v8h8" /></svg
+          >Relatórios</a
         >
-        <a href="#exportButton" class="nav-item"
-          ><span aria-hidden="true">⚙</span><small>Dados</small></a
+        <a href="#dados" class="nav-item" data-nav="dados"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 4v14M4 14l4 4 4-4M16 20V6M12 10l4-4 4 4" /></svg
+          >Dados</a
         >
       </nav>
     </div>
@@ -243,13 +241,10 @@
     <dialog id="transactionDialog" class="modal">
       <form id="transactionForm" method="dialog">
         <div class="modal-heading">
-          <div>
-            <p class="eyebrow" id="formEyebrow">NOVO LANÇAMENTO</p>
-            <h2 id="formTitle">Adicionar despesa</h2>
-          </div>
+          <h2 id="formTitle">Adicionar despesa</h2>
           <button
             type="button"
-            class="icon-button close-dialog"
+            class="round-button close-dialog"
             aria-label="Fechar"
           >
             ×
@@ -262,41 +257,36 @@
           </button>
           <button type="button" data-type="income">Receita</button>
         </div>
+        <label class="form-label" for="amount">Valor</label>
+        <input
+          id="amount"
+          class="field amount-field"
+          inputmode="decimal"
+          placeholder="R$ 0,00"
+          required
+        />
         <label class="form-label" for="description">Descrição</label>
         <input
           id="description"
-          class="form-control"
+          class="field"
           maxlength="90"
-          placeholder="Ex.: compras do mercado"
+          placeholder="Compras do mercado"
           required
         />
         <div class="form-row">
-          <div class="form-field">
-            <label class="form-label" for="amount">Valor (R$)</label
-            ><input
-              id="amount"
-              class="form-control"
-              inputmode="decimal"
-              placeholder="0,00"
-              required
-            />
-          </div>
-          <div class="form-field">
+          <div>
             <label class="form-label" for="transactionDate">Data</label
-            ><input
-              id="transactionDate"
-              type="date"
-              class="form-control"
-              required
-            />
+            ><input id="transactionDate" type="date" class="field" required />
+          </div>
+          <div>
+            <label class="form-label" for="category">Categoria</label
+            ><select id="category" class="field" required></select>
           </div>
         </div>
-        <label class="form-label" for="category">Categoria</label>
-        <select id="category" class="form-control" required></select>
         <label class="form-label" for="notes">Observação (opcional)</label>
         <textarea
           id="notes"
-          class="form-control"
+          class="field"
           rows="2"
           maxlength="240"
           placeholder="Detalhes adicionais"
@@ -304,8 +294,9 @@
         <p class="form-error" id="formError" role="alert"></p>
         <div class="modal-actions">
           <button type="button" class="secondary-button close-dialog">
-            Cancelar</button
-          ><button type="submit" class="primary-button">
+            Cancelar
+          </button>
+          <button type="submit" class="primary-button">
             Salvar lançamento
           </button>
         </div>
@@ -315,36 +306,31 @@
     <dialog id="categoriesDialog" class="modal">
       <form id="categoriesForm" method="dialog">
         <div class="modal-heading">
-          <div>
-            <p class="eyebrow">PERSONALIZAÇÃO</p>
-            <h2>Minhas categorias</h2>
-          </div>
+          <h2>Minhas categorias</h2>
           <button
             type="button"
-            class="icon-button close-dialog"
+            class="round-button close-dialog"
             aria-label="Fechar"
           >
             ×
           </button>
         </div>
-        <p class="muted">
-          Adicione categorias para organizar suas receitas e despesas.
-          Categorias já utilizadas não podem ser removidas.
+        <p class="muted small">
+          Categorias que já têm lançamentos não podem ser removidas.
         </p>
         <div class="form-row">
-          <div class="form-field">
-            <label class="form-label" for="newCategoryName"
-              >Nome da categoria</label
+          <div>
+            <label class="form-label" for="newCategoryName">Nome</label
             ><input
               id="newCategoryName"
-              class="form-control"
+              class="field"
               maxlength="35"
-              placeholder="Ex.: Pets"
+              placeholder="Pets"
             />
           </div>
-          <div class="form-field">
+          <div>
             <label class="form-label" for="newCategoryType">Tipo</label
-            ><select id="newCategoryType" class="form-control">
+            ><select id="newCategoryType" class="field">
               <option value="expense">Despesa</option>
               <option value="income">Receita</option>
             </select>

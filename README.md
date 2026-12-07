@@ -14,6 +14,19 @@ Aplicação web mobile-first para registrar receitas e despesas, acompanhar o sa
 - Manifesto PWA e service worker para instalação/cache básico.
 - Interface responsiva, navegação por teclado e rótulos acessíveis.
 
+## Novidades da versão 2
+- Visual novo: fundo claro, cartão de saldo em azul-noite com detalhes dourados, fonte Manrope e ícones em SVG.
+- Navegação de mês com setas, barra inferior que marca a seção visível e formulário que abre como painel de baixo para cima.
+- Valor digitado como "1.500" agora é entendido como mil e quinhentos.
+- Excluir não pede confirmação: aparece "Desfazer" por alguns segundos.
+- Mostra a data do último backup e avisa quando passa de 14 dias.
+- Antes de importar um backup, os dados atuais ficam guardados em `meu-controle-antes-da-importacao` no localStorage.
+- Se os dados salvos estiverem corrompidos, uma cópia vai para `meu-controle-financeiro-v1-recuperacao` antes de qualquer gravação.
+- Service worker "rede primeiro": com internet sempre carrega a versão nova; sem internet usa o cache (inclui Chart.js e fonte após a primeira visita).
+- Ícones PNG para a tela inicial do iPhone e do Android; pedido de armazenamento persistente ao navegador.
+
+**Ao publicar uma nova versão, aumente o `CACHE_NAME` em `service-worker.js` (v3, v4...).**
+
 ## Como executar localmente
 O service worker/PWA exige `localhost` ou HTTPS. Não abra o HTML diretamente via `file://`.
 

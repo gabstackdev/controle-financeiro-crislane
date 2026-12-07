@@ -37,6 +37,10 @@
       return data;
     } catch (error) {
       console.error("Não foi possível ler os dados locais:", error);
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) localStorage.setItem(`${STORAGE_KEY}-recuperacao`, raw);
+      } catch (_) {}
       return {
         version: 1,
         transactions: [],
@@ -46,8 +50,10 @@
     }
   }
   let state = read();
+  let snapshot = null;
 
   function persist() {
+    snapshot = null;
     try {
       localStorage.setItem(
         STORAGE_KEY,
@@ -63,8 +69,13 @@
       return false;
     }
   }
+  // Uma cópia por alteração, em vez de clonar tudo a cada leitura.
   function getState() {
-    return structuredClone(state);
+    return snapshot || (snapshot = structuredClone(state));
+  }
+  function reload() {
+    state = read();
+    snapshot = null;
   }
   function setTransactions(transactions) {
     state.transactions = transactions;
@@ -81,6 +92,7 @@
       !Array.isArray(next.categories)
     )
       throw new Error("Arquivo de backup inválido.");
+    snapshot = null;
     state = {
       version: 1,
       transactions: next.transactions,
@@ -97,6 +109,7 @@
     setCategories,
     replaceAll,
     persist,
+    reload,
     defaultCategories,
   };
 })();
